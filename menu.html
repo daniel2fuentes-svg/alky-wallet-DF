@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Wallet - Menú Principal</title>
+  <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/4.0.0/css/bootstrap.min.css">
+  <style>
+    body {
+      padding: 30px;
+    }
+
+    .container {
+      max-width: 400px;
+      margin: 20 auto;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h2>Menú Principal</h2>
+    <div class="form-group mb-4">
+      <label for="balance">Dinero en cuenta:</label>
+      <h3>$60000</h3>
+   <div class="d-flex flex-wrap" style="padding: 10px; gap: 10px;">
+    <a href="deposit.html" class="btn btn-outline-primary mt-3">Depositar</a>
+    <a href="sendmoney.html" class="btn btn-outline-primary mt-3">Enviar Dinero</a>
+    <a href="transactions.html" class="btn btn-outline-primary mt-3">Últimos Movimientos</a>
+  </div>
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/popper.js/1.12.9/umd/popper.min.js"></script>
+    <script src="https://maxcdn.bootstrapcdn.com/bootstrap/4.0.0/js/bootstrap.min.js"></script>
+<script>
+ // 1. Seleccionamos todos los elementos 'a' que tengan la clase 'btn'
+    const botones = document.querySelectorAll('a.btn');
+
+    // 2. Recorremos cada botón para asignarle el evento
+    botones.forEach(boton => {
+      boton.addEventListener('click', function(event) {
+        
+        // 3. Evitamos que la página cambie de inmediato para poder ver el mensaje
+        event.preventDefault();
+
+        // 4. Obtenemos el nombre y el destino
+        const nombrePantalla = this.innerText;
+        const destino = this.getAttribute('href');
+
+        // 5. Mostramos el mensaje solicitado
+        alert("Redirigiendo a " + nombrePantalla);
+
+        // 6. Realizamos la redirección manualmente
+        window.location.href = destino;
+      });
+    });
+</script>
+
+</body>
+</html>
