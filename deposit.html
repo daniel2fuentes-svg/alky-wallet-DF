@@ -9,6 +9,9 @@
 <body>
        <div class="container mt-5" style="max-width: 500px;">        
         <h2 class="mb-4">Depositar</h2>        
+        <div class="alert alert-info">
+            Saldo actual: <strong id="current-balance">$0</strong>
+        </div>
         <div class="card p-4">
             <form id="depositForm">
                 <div class="form-group">
@@ -17,23 +20,76 @@
                 </div>
                 <button type="submit" class="btn btn-outline-primary btn-block">Realizar depósito</button>
             </form>
+                <div id="deposit-legend" class="mt-3 text-muted text-center" style="font-weight: bold;">
+                </div>
+                <div id="alert-container" class="mt-3">                    
+                </div>
         </div>
         <a href="menu.html" class="btn btn-outline-primary mt-3">Volver al Menú Principal</a>
     </div>
     <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/popper.js/1.12.9/umd/popper.min.js"></script>
     <script src="https://maxcdn.bootstrapcdn.com/bootstrap/4.0.0/js/bootstrap.min.js"></script>
+    
     <script>
-        let saldoinicial = 50000;
+
         $(document).ready(function() {
-            $('#depositForm').submit(function(evento) {
-                evento.preventDefault(); 
-                // Obtener valores: .val()
-                var monto = $('#depositAmount').val();
-                alert('Depósito de $' + monto + ' realizado con éxito.');
-                alert('Su nuevo saldo es $' + (saldoinicial + parseFloat(monto)));
+            // 1. Obtener el saldo actual del Local Storage al cargar la página
+            let saldoActual = parseFloat(localStorage.getItem('userBalance')) || 0;
+            
+            // Mostrar el saldo en pantalla (con formato de moneda)
+            $('#current-balance').text('$' + saldoActual.toLocaleString('es-CL'));
+
+            // Escuchar el evento submit del formulario
+            $('#depositForm').on('submit', function(e) {
+                e.preventDefault(); // Evita que la página se recargue
+
+                // Obtener el monto del input
+                const montoIngresado = parseFloat($('#depositAmount').val());
+
+                // Validación de seguridad (tu línea de código original)
+                if (!isNaN(montoIngresado) && montoIngresado > 0) {
+                    
+                    // A. Actualizar el saldo total
+                    saldoActual += montoIngresado;
+                    localStorage.setItem('userBalance', saldoActual);
+
+                    // B. Registrar la transacción para el historial
+                    const nuevaTransaccion = {
+                        id: Date.now(),
+                        tipo: 'Depósito',
+                        monto: montoIngresado,
+                        fecha: new Date().toLocaleString()
+                    };
+
+                    let historial = JSON.parse(localStorage.getItem('userTransactions')) || [];
+                    historial.push(nuevaTransaccion);
+                    localStorage.setItem('userTransactions', JSON.stringify(historial));
+
+                    // C. Mostrar leyenda con el monto depositado (debajo del formulario)
+                    $('#deposit-legend').text('Has depositado: $' + montoIngresado.toLocaleString('es-CL'));
+
+                    // D. Crear alerta dinámica de éxito de Bootstrap
+                    const alertaExito = `
+                        <div class="alert alert-success alert-dismissible fade show" role="alert">
+                            <strong>¡Depósito Exitoso!</strong> El dinero se ha cargado a tu cuenta.
+                            <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                                <span aria-hidden="true">&times;</span>
+                            </button>
+                        </div>`;
+                    $('#alert-container').html(alertaExito);
+
+                    // E. Redirigir al menú principal después de 2 segundos
+                    setTimeout(function() {
+                        window.location.href = "menu.html";
+                    }, 2000);
+
+                } else {
+                    alert('Por favor, ingrese un monto válido mayor a cero.');
+                }
             });
         });
+       
     </script>
 </body>
 </html>
